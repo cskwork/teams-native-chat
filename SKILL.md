@@ -61,6 +61,8 @@ The connected account is pinned until `connect` is run again. A different accoun
 
 The CLI cannot delete. To delete your own message when the user asks, use Teams web in the same task space: scroll `#message-body-<id>` into view with its top visible, hover it, click the hover toolbar's More options (`[data-tid="message-actions-more"]`), then the `Delete this message` menu item. The room keeps a "This message has been deleted" placeholder, and `messages` stops listing it (verified 2026-12-03).
 
+To revise a sent message, prefer editing it in place (no placeholder, mentions kept): hover it, click the toolbar's Edit (`[data-tid="message-hover-action-edit"]`), select the text after the mention with a DOM range (mention names contain a non-breaking space), `keyboard.paste({ text })` the replacement, then click `button[data-tid="newMessageCommands-send"]` (Done) with a locator click; a coordinate click on Done did not save. Confirm with `messages` that the text and mention match (verified 2026-12-03).
+
 After all operations for the goal, close the task space:
 
 ```bash
