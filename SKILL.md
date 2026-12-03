@@ -37,6 +37,8 @@ Returns the newest messages first (limit 1-50), sanitized inside the Teams worke
 
 Before drafting into an ongoing conversation, read the room's messages since the user's last one (Teams web DOM in the same task space) and any linked source they reference, such as new ticket comments. Draft against the newest question, name the exact item the message is about, and leave out what the room already knows.
 
+Keep each post short: one message per purpose (a file may go separately), a few lines with what changed, what the reader should do, and cautions. Leave background, history, and verification details out or in one line, and answer follow-up questions in replies instead of pre-empting them. Short does not mean unsupported: back each claim with measured evidence, like a lab note (what was measured, how many, the result as counts, rates, or before/after values, and the date), and state in one line what was not checked. Use numbers instead of words like "many" or "much faster". A reader check before sending should flag only what would make the reader act wrongly or get stuck, not nice-to-have detail.
+
 The user must authorize the destination and message intent. Creating this skill does not authorize announcements to coworkers. Once the user clearly requests a send, do not ask for redundant confirmation. A test send belongs in a confirmed self-chat or an explicitly designated test room.
 
 ```bash
@@ -56,6 +58,8 @@ The script checks the connected account and live conversation, sends through the
 `SEND_OUTCOME_UNKNOWN` or `SEND_UNVERIFIED`: do not resend automatically. Check the room or use the returned message ID with `verify`. Local `~/.local/state/teams-native-chat/last-send.json` holds the last receipt, never tokens or message content. For an unknown result without a server message ID, inspect Teams before any retry. Login expiry, permission errors, interface drift, and browser-control problems must stay explicit failures.
 
 The connected account is pinned until `connect` is run again. A different account/tenant fails before sending. Runtime state is private local data, never part of the repository; `TEAMS_NATIVE_STATE_DIR` can override its directory.
+
+The CLI cannot delete. To delete your own message when the user asks, use Teams web in the same task space: scroll `#message-body-<id>` into view with its top visible, hover it, click the hover toolbar's More options (`[data-tid="message-actions-more"]`), then the `Delete this message` menu item. The room keeps a "This message has been deleted" placeholder, and `messages` stops listing it (verified 2026-12-03).
 
 After all operations for the goal, close the task space:
 
