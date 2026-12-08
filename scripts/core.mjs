@@ -157,9 +157,15 @@ export async function workerOperation(args) {
     retry:false, action:'No message id returned. Check Teams; do not resend.'};
   try {
     const stored = await svc.getConversationMessage(chat.id, messageId);
-    // Teams inserts formatting CRLF after <br>; it is not additional message text.
-    const storedContent = stored?.content?.replace(/<br>\r\n/g, '<br>');
-    const verified = stored?.id === messageId && storedContent === payload.content && stored?.clientmessageid === payload.clientmessageid;
+    // Teams inserts formatting CRLF after <br>, and may store a character as a numeric reference
+    // (먼 -> &#47676;, seen 2026-12-08). Neither changes the message text. Markup characters stay encoded.
+    const plain = html => html?.replace(/&#x([0-9a-f]+);|&#(\d+);/gi, (all, hex, dec) => {
+      const n = hex ? parseInt(hex, 16) : Number(dec);
+      const c = n > 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : '';
+      return c && !/[&<>"']/.test(c) ? c : all;
+    });
+    const storedContent = plain(stored?.content?.replace(/<br>\r\n/g, '<br>'));
+    const verified = stored?.id === messageId && storedContent === plain(payload.content) && stored?.clientmessageid === payload.clientmessageid;
     return {status:verified?'PASS':'SEND_UNVERIFIED', chat, messageId,
       clientMessageId:payload.clientmessageid, verified, retry:false};
   } catch {

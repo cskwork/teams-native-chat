@@ -228,6 +228,24 @@ test('readback content mismatch cannot pass', async () => {
   assert.equal(f.calls.post.length, 1);
 });
 
+test('readback accepts a character the server stored as a numeric reference', async () => {
+  const f = fixture({stored:{id:'message-1', content:'<p>&#47676;저 &#xBA3C;저 &#39;a&#39;</p>',
+    clientmessageid:sendArgs.clientMessageId}});
+  const result = await f.run({execute:true, text:"먼저 먼저 'a'"});
+  assert.equal(result.status, 'PASS');
+  assert.equal(result.verified, true);
+  assert.equal(f.calls.post.length, 1);
+});
+
+test('readback keeps escaped markup distinct from real markup', async () => {
+  // Text "&#60;b>" is sent escaped; a stored real "<b>" tag is different content.
+  const f = fixture({stored:{id:'message-1', content:'<p><b></p>', clientmessageid:sendArgs.clientMessageId}});
+  const result = await f.run({execute:true, text:'&#60;b>'});
+  assert.equal(f.calls.post[0][1].content, '<p>&amp;#60;b&gt;</p>');
+  assert.equal(result.status, 'SEND_UNVERIFIED');
+  assert.equal(result.verified, false);
+});
+
 test('readback accepts server CRLF inserted immediately after each literal br', async () => {
   const f = fixture({stored:{id:'message-1', content:'<p>a<br>\r\nb<br>\r\n</p>',
     clientmessageid:sendArgs.clientMessageId}});
