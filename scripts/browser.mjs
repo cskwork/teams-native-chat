@@ -6,25 +6,33 @@ export async function workerEval(page, task, expression) {
   const workers = targets.filter(t => t.type === 'worker' && t.parentId === pageId &&
     t.url.startsWith('https://teams.cloud.microsoft/') && t.url.includes('precompiled-web-worker'));
   if (workers.length !== 1) throw new Error('TEAMS_WORKER_NOT_READY');
-  const {sessionId} = await page.cdp('Target.attachToTarget', {targetId:workers[0].targetId, flatten:false});
-  const id = Math.floor(Math.random()*1e8);
+  // ego 0.6.3.17 opens a fresh Page session per page.cdp() call, so a worker session attached
+  // through page.cdp() is gone by the next call ("No session with given id") and page.events()
+  // never sees its replies. Attach and send through the browser-level task.cdp() instead, and
+  // carry the result back over a same-origin BroadcastChannel that the page listens on.
+  const channel = JSON.stringify(`teams-native-${Date.now()}-${Math.floor(Math.random()*1e9)}`);
+  await page.evaluate(`(()=>{const b=new BroadcastChannel(${channel});window[${channel}]=undefined;
+    b.onmessage=e=>{window[${channel}]=e.data;b.close();};})()`);
+  const reply = `Promise.resolve().then(()=>${expression}).then(value=>({ok:true,value}),()=>({ok:false}))
+    .then(r=>{const b=new BroadcastChannel(${channel});b.postMessage(JSON.stringify(r));b.close();})`;
+  const {sessionId} = await task.cdp('Target.attachToTarget', {targetId:workers[0].targetId, flatten:false});
   try {
-    await page.cdp('Target.sendMessageToTarget', {sessionId, message:JSON.stringify({id,
-      method:'Runtime.evaluate', params:{expression, returnByValue:true, awaitPromise:true}})});
+    await task.cdp('Target.sendMessageToTarget', {sessionId, message:JSON.stringify({id:1,
+      method:'Runtime.evaluate', params:{expression:reply, awaitPromise:true}})});
     const deadline = Date.now()+25000;
     while (Date.now() < deadline) {
-      for (const event of await page.events()) {
-        if (event.method !== 'Target.receivedMessageFromTarget' || event.params.sessionId !== sessionId) continue;
-        const msg = JSON.parse(event.params.message);
-        if (msg.id !== id) continue;
-        if (msg.error || msg.result?.exceptionDetails) throw new Error('WORKER_EVALUATION_FAILED');
-        return msg.result.result.value;
+      const raw = await page.evaluate(`window[${channel}]`);
+      if (raw !== undefined && raw !== null) {
+        await page.evaluate(`delete window[${channel}]`).catch(()=>{});
+        const msg = JSON.parse(raw);
+        if (!msg.ok) throw new Error('WORKER_EVALUATION_FAILED');
+        return msg.value;
       }
-      await new Promise(r => setTimeout(r,50));
+      await new Promise(r => setTimeout(r,100));
     }
     throw new Error('WORKER_TIMEOUT');
   } finally {
-    await page.cdp('Target.detachFromTarget',{sessionId}).catch(()=>{});
+    await task.cdp('Target.detachFromTarget',{sessionId}).catch(()=>{});
   }
 }
 

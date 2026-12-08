@@ -68,6 +68,9 @@ def main():
         args['clientMessageId'] = str(time.time_ns()//1000*1000 + secrets.randbelow(1000))
     if command == 'messages' and not 1 <= args['limit'] <= 50:
         p.error('--limit must be between 1 and 50')
+    local_bin = os.path.expanduser('~/.local/bin')
+    if local_bin not in os.environ.get('PATH', '').split(os.pathsep):
+        os.environ['PATH'] = local_bin + os.pathsep + os.environ.get('PATH', '')
     if not shutil.which('ego-browser'):
         print(json.dumps({'status':'BLOCKED','error':'EGO_BROWSER_NOT_INSTALLED'})); return 1
     STATE.mkdir(parents=True, exist_ok=True, mode=0o700)
