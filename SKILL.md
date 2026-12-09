@@ -39,7 +39,29 @@ Before drafting into an ongoing conversation, read the room's messages since the
 
 Keep each post short: one message per purpose (a file may go separately), a few lines with what changed, what the reader should do, and cautions. Leave background, history, and verification details out or in one line, and answer follow-up questions in replies instead of pre-empting them. Short does not mean unsupported: back each claim with measured evidence, like a lab note (what was measured, how many, the result as counts, rates, or before/after values, and the date), and state in one line what was not checked. Use numbers instead of words like "many" or "much faster". A reader check before sending should flag only what would make the reader act wrongly or get stuck, not nice-to-have detail.
 
-Korean drafts: before the preview, remove AI tells with [humanize-korean-quick-rules.md](references/humanize-korean-quick-rules.md) (vendored from im-not-ai `humanize-korean`, MIT). Rewrite only sentences that match a rule; keep names, numbers, dates, IDs, paths, link labels, and mention labels byte for byte, keep the register and every hedge or "must", and keep the change under 30% of the text. If the full `humanize-korean` skill is installed, its light route may run instead. Teams posts are plain text, so drop Markdown bold rather than leave `**` in the message.
+### Korean post gate (mandatory before `--dry-run`)
+
+A post that skips this gate is a failed send, even when the send itself passes.
+
+1. Read the whole [humanize-korean-quick-rules.md](references/humanize-korean-quick-rules.md) (vendored from im-not-ai `humanize-korean`, MIT), not only its first section, and apply it. Rewrite only sentences that match a rule. Keep names, numbers, dates, IDs, link labels, and mention labels byte for byte, and keep the register and every hedge or "must". If the full `humanize-korean` skill is installed, its light route may run instead.
+2. Use five lines or fewer for one purpose. Line 1 is the conclusion. The next lines give the cause, the current state, and one open point. Put other detail in Jira, or send it in a reply when someone asks.
+3. Write for the room's readers (planners, team leads), not for developers. Leave out file names, constants, functions, and browser API terms (for example `opener`, `postMessage`) unless the reader must act on them.
+4. Do not use a block of bullet lines (C-2), a comma after a connective ending (C-11), label layouts such as "수정안: / 확인:", or Markdown bold. Teams posts are plain text. Write short spoken sentences in the user's voice.
+5. In the preview step, show the final draft and its line count. If it breaks rules 2–4, rewrite it before you send.
+
+Example (root-cause post):
+
+```text
+Bad:  - LMS 창을 닫은 건 portalSessionSync.ts 코드예요. 메뉴 누를 때 opener가 없으면 …
+      - 코드에 넣은 포털 주소가 … 인데, 오늘 보니 … (eight bullets, constants, a labeled fix section)
+Good: 홍길동 팀장님 원인 봤어요 (A20-0000)
+      LMS가 포털로 보내는 신호에 포털 주소가 옛 주소로 들어가 있어요
+      주소가 달라서 신호가 포털에 안 닿았고 그래서 포털 세션이 연장이 안 됐어요
+      주소를 새 도메인으로 바꿔야 할 것 같아요
+      포털이 켜져 있는데 창이 닫힌 이유는 아직 못 찾았어요
+```
+
+If a sent post breaks the gate, edit it in place (see the revise steps below) instead of sending a second post.
 
 The user must authorize the destination and message intent. Creating this skill does not authorize announcements to coworkers. Once the user clearly requests a send, do not ask for redundant confirmation. A test send belongs in a confirmed self-chat or an explicitly designated test room.
 

@@ -32,7 +32,7 @@ Jira 번호 등은 `--link 'A20-1234' 'https://your-site.atlassian.net/browse/A2
 
 채팅 목록은 Teams가 동기화한 로컬 목록입니다. 채널 게시·첨부파일·멘션·스레드 답장은 지원하지 않습니다. Teams 웹이 열려 있어야 하며, 내부 인터페이스이므로 Teams 업데이트 후 호환성 확인이 필요합니다. 로그인이나 브라우저 제어권이 필요하면 명시적으로 중단합니다.
 
-한국어 초안은 보내기 전에 [im-not-ai](https://github.com/epoko77-ai/im-not-ai)의 `humanize-korean` 규칙 요약([humanize-korean-quick-rules.md](references/humanize-korean-quick-rules.md), MIT, 라이선스 [im-not-ai-LICENSE](references/im-not-ai-LICENSE))으로 AI 티를 걷어냅니다. 수치·이름·경로·멘션 표기는 그대로 둡니다.
+한국어 초안은 보내기 전에 [im-not-ai](https://github.com/epoko77-ai/im-not-ai)의 `humanize-korean` 규칙 요약([humanize-korean-quick-rules.md](references/humanize-korean-quick-rules.md), MIT, 라이선스 [im-not-ai-LICENSE](references/im-not-ai-LICENSE))으로 AI 티를 걷어냅니다. 수치·이름·경로·멘션 표기는 그대로 둡니다. 한 목적에 5줄 이하로 쓰고 첫 줄에 결론을 둡니다. 파일명·상수 같은 개발 용어와 글머리표 묶음은 넣지 않습니다. 이 검사를 거치지 않은 글은 보내지 않습니다(SKILL.md "Korean post gate").
 
 에이전트 사용 지침: [SKILL.md](SKILL.md). 구현 근거: [native-interface.md](references/native-interface.md).
 
