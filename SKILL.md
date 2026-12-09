@@ -39,6 +39,8 @@ Before drafting into an ongoing conversation, read the room's messages since the
 
 Keep each post short: one message per purpose (a file may go separately), a few lines with what changed, what the reader should do, and cautions. Leave background, history, and verification details out or in one line, and answer follow-up questions in replies instead of pre-empting them. Short does not mean unsupported: back each claim with measured evidence, like a lab note (what was measured, how many, the result as counts, rates, or before/after values, and the date), and state in one line what was not checked. Use numbers instead of words like "many" or "much faster". A reader check before sending should flag only what would make the reader act wrongly or get stuck, not nice-to-have detail.
 
+Korean drafts: before the preview, remove AI tells with [humanize-korean-quick-rules.md](references/humanize-korean-quick-rules.md) (vendored from im-not-ai `humanize-korean`, MIT). Rewrite only sentences that match a rule; keep names, numbers, dates, IDs, paths, link labels, and mention labels byte for byte, keep the register and every hedge or "must", and keep the change under 30% of the text. If the full `humanize-korean` skill is installed, its light route may run instead. Teams posts are plain text, so drop Markdown bold rather than leave `**` in the message.
+
 The user must authorize the destination and message intent. Creating this skill does not authorize announcements to coworkers. Once the user clearly requests a send, do not ask for redundant confirmation. A test send belongs in a confirmed self-chat or an explicitly designated test room.
 
 ```bash
